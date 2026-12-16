@@ -4,14 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\pelangganModel;
 use App\Models\PengelolaModel;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
-    // show halaman login 
+    // show halaman login
     public function showLogin()
     {
         return view('auth.login');
@@ -28,11 +25,13 @@ class LoginController extends Controller
         // LOGIN PELANGGAN
         $pelanggan = pelangganModel::where('username', $request->username)->first();
         if ($pelanggan && $request->password === $pelanggan->password) {
+            // Bersihkan session aktor sebelumnya dan ganti ID session.
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             session([
                 'id_pelanggan' => $pelanggan->id_pelanggan,
                 'nama_pelanggan' => $pelanggan->nama_pelanggan,
             ]);
-            \Log::info('SESSION SET', session()->all());
 
             return redirect()->route('home-login');
         }
@@ -40,11 +39,13 @@ class LoginController extends Controller
         // LOGIN PENGELOLA
         $pengelola = PengelolaModel::where('username', $request->username)->first();
         if ($pengelola && $request->password === $pengelola->password) {
+            // Bersihkan session aktor sebelumnya dan ganti ID session.
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             session([
                 'id_pengelola' => $pengelola->id_pengelola,
                 'nama_pengelola' => $pengelola->nama_pengelola,
             ]);
-            \Log::info('SESSION SET', session()->all());
             return redirect()->route('admin.dashboard');
         }
 
@@ -55,31 +56,22 @@ class LoginController extends Controller
     // logout pelanggan
     public function logutPelanggan(Request $request)
     {
-        // hapus session id dan nama pelanggan
-        Session::forget('id_pelanggan');
-        Session::forget('nama_pelanggan');
-        session()->forget('keranjang');
-        session()->forget('reservasi');
-        session()->forget('menuFromReservasi');
-
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         // back landing page
         // return view('home');
-        return Redirect()->route('home');
+        return redirect()->route('home');
     }
 
     // logout pengelola
     public function logutPengelola(Request $request)
     {
-        // hapus session id dan nama pelanggan
-        Session::forget('id_pengelola');
-        Session::forget('nama_pengelola');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         // back landing page
-        return Redirect()->route('login');
+        return redirect()->route('login');
     }
-    
+
 }
