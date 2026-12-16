@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('reservasi:auto-cancel-unconfirmed')->everyMinute();
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        // DI SINI TEMPAT YANG BENAR
+        $middleware->alias([
+            'aktor' => \App\Http\Middleware\CekAktor::class,
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'xendit/callback'
         ]);
